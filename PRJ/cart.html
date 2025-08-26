@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cart - My E-Commerce Site</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f7f7f7; }
+    nav { background: #333; padding: 10px; }
+    nav a { color: #fff; margin: 0 10px; text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    .container { max-width: 700px; margin: 40px auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px #ccc; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+    th { background: #f0f0f0; }
+    button { background: #dc3545; color: #fff; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #c82333; }
+    #checkout { background: #28a745; margin-left: 10px; }
+    #checkout:hover { background: #218838; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="shop.html">Shop</a>
+    <a href="cart.html">Cart</a>
+    <a href="about.html">About Us</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+  <div class="container">
+    <h1>Your Cart</h1>
+    <table id="cart-table">
+      <tr>
+        <th>Product</th>
+        <th>Price</th>
+        <th>Remove</th>
+      </tr>
+    </table>
+    <p id="total"></p>
+    <button onclick="clearCart()">Clear Cart</button>
+    <button id="checkout" onclick="checkout()">Checkout</button>
+  </div>
+  <script>
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    let table = document.getElementById('cart-table');
+    let total = 0;
+    function renderCart() {
+      // Remove old rows except header
+      while(table.rows.length > 1) table.deleteRow(1);
+      total = 0;
+      cart.forEach((item, i) => {
+        let row = table.insertRow();
+        row.insertCell(0).textContent = item.name;
+        row.insertCell(1).textContent = "$" + item.price;
+        let removeBtn = document.createElement('button');
+        removeBtn.textContent = "Remove";
+        removeBtn.onclick = function() { removeItem(i); };
+        row.insertCell(2).appendChild(removeBtn);
+        total += item.price;
+      });
+      document.getElementById('total').textContent = "Total: $" + total;
+    }
+    function removeItem(index) {
+      cart.splice(index, 1);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      renderCart();
+    }
+    function clearCart() {
+      localStorage.removeItem('cart');
+      cart = [];
+      renderCart();
+    }
+    function checkout() {
+      if(cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+      }
+      alert("Thank you for your purchase!");
+      clearCart();
+    }
+    renderCart();
+  </script>
+</body>
+</html>

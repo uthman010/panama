@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>title</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: url('https://images.unsplash.com/photo-1601004890684-d8cbf643f5f2') no-repeat center center fixed;
+      background-size: cover;
+      color: white;
+      text-align: center;
+      height: 100vh;
+      backdrop-filter: blur(6px);
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: bold;
+      color: white;
+    }
+
+    .nav {
+      display: flex;
+      gap: 20px;
+    }
+
+    .nav-item {
+      position: relative;
+      cursor: pointer;
+      color: white;
+    }
+
+    .dropdown {
+      position: absolute;
+      top: 35px;
+      right: 0;
+      background-color: white;
+      color: #333;
+      min-width: 160px;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      display: none;
+      z-index: 999;
+    }
+
+    .dropdown a {
+      display: block;
+      padding: 10px;
+      text-decoration: none;
+      color: #333;
+    }
+
+    .dropdown a:hover {
+      background-color: #f2f2f2;
+    }
+
+    .nav-item:hover .dropdown {
+      display: block;
+    }
+
+    .overlay {
+      background-color: rgba(0, 0, 0, 0.5);
+      padding: 40px;
+      border-radius: 10px;
+      margin: 100px 20px 20px; /* top margin so it doesn't overlap header */
+    }
+
+    h1 {
+      font-size: 2.5em;
+      margin: 10px 0;
+    }
+
+    .subtitle {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 1em;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background-color: #2c7a4b;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s, width 0.3s;
+    }
+
+    .btn:hover {
+      background-color: #256a3e;
+      width: 370px;
+    }
+
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .nav {
+        flex-direction: column;
+        width: 100%;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .overlay {
+        margin-top: 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🍲 RecipeHub</div>
+  <div class="nav">
+    <div class="nav-item">
+      👤 Profile
+      <div class="dropdown">
+        <a href="register.html">Register</a>
+        <a href="login.html">Login</a>
+        <a href="forgot-password.html">Forget Password</a>
+      </div>
+    </div>
+    <div class="nav-item">
+      🛒 Cart
+      <div class="dropdown">
+        <a href="view-cart.html">View Cart</a>
+        <a href="menu.html">Menu</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="overlay">
+  <h2>👨‍🍳 100K+ Premium Recipes</h2>
+  <h1>Get<br/>Cooking</h1>
+  <div class="subtitle">Simple way to find Tasty Recipes</div>
+  <br/>
+  <button class="btn" onclick="startCooking()">Start Cooking →</button>
+</div>
+
+<script>
+  function startCooking() {
+    window.location.href = "first-sign-up.html";
+  }
+</script>
+
+</body>
+</html>

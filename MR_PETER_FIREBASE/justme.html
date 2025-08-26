@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Product Display</title>
+  <style>
+    body {
+      font-family: Arial;
+      display: flex;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .column {
+      flex: 1;
+      border: 1px solid #ccc;
+      padding: 10px;
+    }
+
+    img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+    }
+
+    h3 {
+      border-bottom: 1px solid #eee;
+      padding-bottom: 5px;
+    }
+
+    .product {
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Column 1: Single Product Search -->
+  <div class="column">
+    <h3>Single Product</h3>
+    <input type="text" id="searchInput" placeholder="Enter product name">
+    <button onclick="searchProduct()">Search</button>
+    <div id="singleProduct"></div>
+  </div>
+
+  <!-- Column 2: All Products -->
+  <div class="column">
+    <h3>All Products</h3>
+    <button onclick="showAllProducts()">Show All</button>
+    <div id="allProducts"></div>
+  </div>
+
+  <!-- Column 3: Select Product -->
+  <div class="column">
+    <h3>Select Product</h3>
+    <select id="productSelect" onchange="selectProduct()">
+      <option value="">-- Select --</option>
+      <option value="tshirt">T-Shirt</option>
+      <option value="shoes">Shoes</option>
+      <option value="hat">Hat</option>
+    </select>
+    <div id="selectedProduct"></div>
+  </div>
+
+  <script>
+    const products = {
+      tshirt: {
+        name: "Cool T-Shirt",
+        price: "$19.99",
+        image: "https://via.placeholder.com/150?text=T-Shirt"
+      },
+      shoes: {
+        name: "Running Shoes",
+        price: "$49.99",
+        image: "https://via.placeholder.com/150?text=Shoes"
+      },
+      hat: {
+        name: "Stylish Hat",
+        price: "$14.99",
+        image: "https://via.placeholder.com/150?text=Hat"
+      }
+    };
+
+    function searchProduct() {
+      const name = document.getElementById("searchInput").value.toLowerCase();
+      const product = products[name];
+      const container = document.getElementById("singleProduct");
+
+      if (product) {
+        alert("Product found!");
+        container.innerHTML = `
+          <div class="product">
+            <h4>${product.name}</h4>
+            <p>Price: ${product.price}</p>
+            <img src="${product.image}" alt="${product.name}">
+          </div>
+        `;
+      } else {
+        alert("Product not found!");
+        container.innerHTML = "";
+      }
+    }
+
+    function showAllProducts() {
+      const container = document.getElementById("allProducts");
+      container.innerHTML = "";
+
+      for (let key in products) {
+        const p = products[key];
+        container.innerHTML += `
+          <div class="product">
+            <h4>${p.name}</h4>
+            <p>Price: ${p.price}</p>
+            <img src="${p.image}" alt="${p.name}">
+          </div>
+        `;
+      }
+
+      alert("All products displayed.");
+    }
+
+    function selectProduct() {
+      const selected = document.getElementById("productSelect").value;
+      const product = products[selected];
+      const container = document.getElementById("selectedProduct");
+
+      if (product) {
+        alert("Product selected: " + product.name);
+        container.innerHTML = `
+          <div class="product">
+            <h4>${product.name}</h4>
+            <p>Price: ${product.price}</p>
+            <img src="${product.image}" alt="${product.name}">
+          </div>
+        `;
+      } else {
+        container.innerHTML = "";
+      }
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile</title>
+</head>
+
+<body>
+    <h1>My profile</h1>
+    <p id="welcome-message"></p>
+    <script type="module">
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            doc,
+            getDoc,
+            deleteDoc,
+            updateDoc,
+            setDoc
+        } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore.js";
+        import { getAuth, createUserWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
+        import { app } from "../firebaseconfig/firebaseconfig.js"
+
+        const DB = getFirestore(app)
+        const auth = getAuth(app)
+        const userColRef = collection(DB, "users")
+        let currentuser;
+
+        // ELEMENT
+        const welcomeEl = document.getElementById("welcome-message")
+
+        onAuthStateChanged(auth, async (user)=>{
+            if(user){
+                const docRef = doc(userColRef, user.uid)
+                const userCredential = await getDoc(docRef)
+                currentuser = userCredential.data()
+                welcomeEl.textContent = `Hello, ${currentuser.username}`
+            } else{
+                window.location.href = "./signin/in.html"
+            }
+        })
+
+
+
+        
+
+
+    </script>
+</body>
+
+</html>

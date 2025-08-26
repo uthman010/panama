@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h2>Single Blog</h2>
+    <div id="displaySingleBlog">Display</div>
+    <input type="text" placeholder="Enter blog">
+    <button id="getBloginp">Enter</button>
+    
+
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
+        import { getFirestore, addDoc,colRef} from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js"
+        // TODO: Add SDKs for Firebase products that you want to use
+        // https://firebase.google.com/docs/web/setup#available-libraries
+      
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+          apiKey: "AIzaSyADbA_EJybn3qCBB4n9mUHcQMAca64IDRs",
+          authDomain: "blog-84f1e.firebaseapp.com",
+          projectId: "blog-84f1e",
+          storageBucket: "blog-84f1e.firebasestorage.app",
+          messagingSenderId: "552353431175",
+          appId: "1:552353431175:web:722724d66c692e299ac222"
+        };
+      
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+
+         // Initialize Firestore
+//     displaySingleBlog.addEventListener()
+//     async function getSingleblog() {
+//         try {
+//             console.log("fetching a single blog....");
+//             const docRef = doc(colRef,'A1vjQW09yu2ZtSQFvHcf')
+//             const docSnap = await getDoc(docRef)
+//             const actualData = docSnap.data()
+//             console.log(docSnap);
+//             console.log(actualData);  
+//         } catch (error) {
+//             console.log(error);
+            
+//         }
+//    }
+//    displaySingleBlog()
+displaySingleblog
+
+</script>
+</body>
+</html>

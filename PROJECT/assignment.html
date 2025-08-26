@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>display</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding-top: 80px;
+      padding-bottom: 60px; /* for fixed ad space */
+    }
+
+    header {
+      background-color: #003366;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      flex-wrap: wrap;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .nav-menu {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+    }
+
+    .nav-menu li a {
+      color: white;
+      text-decoration: none;
+      font-size: 16px;
+    }
+
+    .auth-buttons a {
+      text-decoration: none;
+      padding: 6px 12px;
+      border: 1px solid white;
+      border-radius: 4px;
+      color: white;
+      font-size: 14px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .auth-buttons a:hover {
+      background-color: white;
+      color: #003366;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .search-container {
+      display: flex;
+      gap: 6px;
+    }
+
+    .search-input {
+      padding: 6px 10px;
+      border-radius: 4px;
+      border: none;
+      font-size: 14px;
+    }
+
+    .search-button {
+      background: white;
+      color: #003366;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+      gap: 4px;
+    }
+
+    .hamburger span {
+      height: 3px;
+      width: 25px;
+      background-color: white;
+    }
+
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .nav-links {
+        flex-direction: column;
+        align-items: flex-start;
+        width: 100%;
+      }
+
+      .nav-menu {
+        flex-direction: column;
+        width: 100%;
+      }
+
+      .search-container,
+      .auth-buttons {
+        width: 100%;
+        flex-direction: column;
+      }
+
+      .search-input,
+      .search-button {
+        width: 100%;
+      }
+
+      .hamburger {
+        display: flex;
+        position: absolute;
+        right: 20px;
+        top: 15px;
+      }
+    }
+
+    .product-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 30px;
+      justify-content: center;
+    }
+
+    .product-item {
+      background: white;
+      padding: 15px;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      width: 200px;
+      text-align: center;
+    }
+
+    .product-item img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+
+    .product-item h4 {
+      margin-top: 10px;
+    }
+
+    .product-item p {
+      margin: 5px 0;
+      font-size: 14px;
+    }
+
+    /* Fixed Moving Ads Banner */
+    .ads-banner {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background-color: #ffeeba;
+      color: #856404;
+      padding: 10px 0;
+      overflow: hidden;
+      z-index: 1000;
+    }
+
+    .ads-text {
+      white-space: nowrap;
+      display: inline-block;
+      padding-left: 100%;
+      animation: scrollAd 15s linear infinite;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    @keyframes scrollAd {
+      0% {
+        transform: translateX(0%);
+      }
+      100% {
+        transform: translateX(-100%);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SH0PhErE</div>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+
+  <div class="nav-links" id="nav-links">
+    <ul class="nav-menu">
+      <li><a href="#">HOME</a></li>
+      <li><a href="#">SERVICE</a></li>
+      <li><a href="#">PRODUCT</a></li>
+      <li><a href="#">ORDER</a></li>
+    </ul>
+
+    <div class="search-container">
+      <input type="text" id="search-input" class="search-input" placeholder="Search..." oninput="filterProducts()" />
+      <button class="search-button">Search</button>
+    </div>
+
+    <div class="auth-buttons" id="auth-buttons">
+      <a href="users.html">Sign Up</a>
+      <a href="signin.html">Log In</a>
+    </div>
+  </div>
+</header>
+
+<!-- Moving Ads Banner -->
+<div class="ads-banner">
+  <div class="ads-text">🛍️ We sell cloth & accessories — Place your order now! 👗👠👜</div>
+</div>
+
+<section class="product-list" id="product-list">
+  <div class="product-item" data-name="Laptop">
+    <img src="../IMAGE/laptop.jpeg" alt="Laptop">
+    <h4>Laptop</h4>
+    <p>Category: Electronics</p>
+    <p>Negotiable: No</p>
+  </div>
+  <div class="product-item" data-name="Smartphone">
+    <img src="../IMAGE/phone.jpg" alt="Smartphone">
+    <h4>Smartphone</h4>
+    <p>Category: Electronics</p>
+    <p>Negotiable: Yes</p>
+  </div>
+  <div class="product-item" data-name="Camera">
+    <img src="../IMAGE/camera.jpeg" alt="Camera">
+    <h4>Camera</h4>
+    <p>Category: Electronics</p>
+    <p>Negotiable: No</p>
+  </div>
+  <div class="product-item" data-name="Shoes">
+    <img src="../IMAGE/shoe.jpeg" alt="Shoes">
+    <h4>Shoes</h4>
+    <p>Category: Fashion</p>
+    <p>Negotiable: Yes</p>
+  </div>
+  <div class="product-item" data-name="Monitor">
+    <img src="../IMAGE/monitors.jpeg" alt="Monitor">
+    <h4>Monitor</h4>
+    <p>Category: Electronics</p>
+    <p>Negotiable: No</p>
+  </div>
+  <div class="product-item" data-name="headphone">
+    <img src="../IMAGE/headphone.webp" alt="headphone">
+    <h4>Headphone</h4>
+    <p>Category: Gadget</p>
+    <p>Negotiable: Yes</p>
+  </div>
+  <div class="product-item" data-name="T-Shirt">
+    <img src="../IMAGE/t-shirt.webp" alt="T-Shirt">
+    <h4>T-Shirt</h4>
+    <p>Category: Fashion</p>
+    <p>Negotiable: No</p>
+  </div>
+  <div class="product-item" data-name="Baggy-jean">
+    <img src="../IMAGE/male-jean.png" alt="Baggy-jean">
+    <h4>Baggy-jean</h4>
+    <p>Category: Fashion</p>
+    <p>Negotiable: Yes</p>
+  </div>
+  <div class="product-item" data-name="Fan">
+    <img src="../IMAGE/fan.png" alt="Fan">
+    <h4>Fan</h4>
+    <p>Category: Electronics</p>
+    <p>Negotiable: No</p>
+  </div>
+  <div class="product-item" data-name="Backpack">
+    <img src="../IMAGE/backpack.jpeg" alt="Backpack">
+    <h4>Backpack</h4>
+    <p>Category: Fashion</p>
+    <p>Negotiable: Yes</p>
+  </div>
+  <div class="product-item" data-name="pen">
+    <img src="../IMAGE/pen.png" alt="pen">
+    <h4>Pen</h4>
+    <p>Category: Electronics</p>
+    <p>Negotiable: No</p>
+  </div>
+  <div class="product-item" data-name="Bugatti">
+    <img src="../IMAGE/bugatti.png" alt="Bugatti">
+    <h4>Bugatti</h4>
+    <p>Category: Luxiry</p>
+    <p>Negotiable: No</p>
+  </div>
+  <div class="product-item" data-name="smartwatch">
+    <img src="../IMAGE/smartwatch.jpeg" alt="smartwatch">
+    <h4>Smartwatch</h4>
+    <p>Category: Electronics</p>
+    <p>Negotiable: No</p>
+  </div>
+  <div class="product-item" data-name="notebook">
+    <img src="../IMAGE/notebook.png" alt="notebook">
+    <h4>Notebook</h4>
+    <p>Category: Electronics</p>
+    <p>Negotiable: No</p>
+  </div>
+  <div class="product-item" data-name="speaker">
+    <img src="../IMAGE/speaker.png" alt="speaker">
+    <h4>Speaker</h4>
+    <p>Category: Electronics</p>
+    <p>Negotiable: No</p>
+  </div>
+  <div class="product-item" data-name="monitor">
+    <img src="../IMAGE/monitors.jpeg" alt="monitor">
+    <h4>Monitor</h4>
+    <p>Category: Electronics</p>
+    <p>Negotiable: No</p>
+  </div>
+  <div class="product-item" data-name="mouse">
+    <img src="../IMAGE/mouse.png" alt="mouse">
+    <h4>Mouse</h4>
+    <p>Category: Electronics</p>
+    <p>Negotiable: No</p>
+  </div>
+  <div class="product-item" data-name="fan">
+    <img src="../IMAGE/fan.png" alt="fan">
+    <h4>Fan</h4>
+    <p>Category: Electronics</p>
+    <p>Negotiable: No</p>
+  </div>
+</section>
+
+<script>
+  function filterProducts() {
+    const input = document.getElementById('search-input').value.toLowerCase();
+    const productItems = document.querySelectorAll('.product-item');
+
+    productItems.forEach(item => {
+      const name = item.getAttribute('data-name').toLowerCase();
+      const textContent = item.textContent.toLowerCase();
+      
+      // Match by product name or any visible text
+      if (name.includes(input) || textContent.includes(input)) {
+        item.style.display = 'block';
+      } else {
+        item.style.display = 'none';
+      }
+    });
+  }
+
+  function toggleMenu() {
+    const navLinks = document.getElementById('nav-links');
+    navLinks.classList.toggle('show');
+  }
+</script>

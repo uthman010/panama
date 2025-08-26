@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <h1>User sign-up</h1>
+
+    <style>
+        .container {
+            width: 90vw;
+            max-width: 500px;
+            margin: 4rem auto;
+            border: 1px solid;
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .container div {
+            display: flex;
+            margin-bottom: 5px;
+            flex-direction: column;
+
+        }
+
+        input,
+        button {
+            display: block;
+            padding: 0.5rem 1rem;
+        }
+
+        button {
+            background-color: black;
+            color: white;
+            width: 100%;
+            border: none;
+            margin-top: 1rem;
+
+        }
+
+        button:disabled {
+            background-color: #999;
+            cursor: not-allowed;
+        }
+
+        #error-message {
+            font-size: 13px;
+            color: red;
+        }
+    </style>
+    </head>
+
+    <body>
+        <div class="container">
+            <form id="signup-form">
+                <div>
+                    <label for="email">Email</label>
+                    <input type="email" name="email" id="signup-email" placeholder="joe@gmail.com">
+                </div>
+
+                <div>
+                    <label for="">Name</label>
+                    <input type="name" name="name" id="user-name">
+                </div>
+
+                <div>
+                    <label for="Gender">Gender</label>
+                    <select name="gender" id="user-gender">
+                        <option value="prefer not to say">Prefer not to say</option>
+                        <option value="">Female</option>
+                        <option value="male">Male</option>
+                    </select>
+                </div> 
+
+                <div>
+                    <label for="">Password</label>
+                    <input type="password" name="gender" id="user-password">
+                </div>
+
+                <button id="signup-btn">Create Account</button>
+            </form>
+            <p id="error-message"></p>
+
+            <p>Already have an account? <a href="./signin.html">Login</a></p>
+        </div>
+
+        <script type="module" >
+            import { getAuth, createUserWithEmailAndPassword, sendEmailVerification } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js"
+            import { getFirestore, setDoc, doc, collection } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+            import { app } from "./firebase.js" 
+
+            const auth = getAuth(app)
+            const DB = getFirestore(app)
+            const usersColRef = collection(DB, "users")
+
+            //ELEMENT
+            const signUpForm = document.getElementById("signup-form")
+            const signUpEmail = document.getElementById("signup-email")
+            const signUpName = document.getElementById("user-name")
+            const signUpPassword = document.getElementById("user-password")
+            const signUpButtonEl = document.getElementById("signup-btn")
+            const signUperrorMessageEl = document.getElementById("signup-error-message")
+
+            
+            const signUp = async () => {
+                signUpButtonEl.disable = true
+                signUpButtonEl.textContent = "Loading..."
+                try {
+                    const userCredentials = await createUserWithEmailAndPassword(auth, signUpEmail.value, signUpPassword.value)
+                    //collect new user credentials
+                    const newUser = {
+                        name: signUpName.value,
+                        email: signUpEmail.value,
+                        gender: signUpPassword.value,
+                    }
+                    if (userCredentials.user) {
+                        sendEmailVerification(userCredentials.user)
+                        //save new user data to firestore
+                        const docRef = doc(usersColRef, userCredentials.user.uid)
+                        await setDoc(docRef, newUser)
+                    }
+                } catch (error) {
+                    console.log(error);
+                    if (error.code == "auth-already-in-use") {
+                        errorMessageEl.textContent = "Password must be 6 characters"
+                    } else {
+                        
+                    }
+                } finally {
+                    console.log("DONE!");
+                    
+                }
+            }
+            console.log(signUpForm);
+            
+            
+            signUpForm.addEventListener("submit", (e)=>{
+                e.preventDefault()
+                signUp()
+                alert()
+            })
+
+        </script>
+    </body>
+
+</html>

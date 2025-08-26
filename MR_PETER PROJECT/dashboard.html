@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProductHub Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #f8fafc;
+            --accent-color: #10b981;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --border-color: #e2e8f0;
+            --danger-color: #ef4444;
+        }
+
+        body {
+            background-color: var(--secondary-color);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-dark);
+        }
+
+        /* Header Styles */
+        .dashboard-header {
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s;
+        }
+
+        .cart-icon:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--accent-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Product Grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem 0;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 1rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+            color: var(--text-dark);
+            line-height: 1.2;
+            text-transform: capitalize;
+            letter-spacing: -0.5px;
+        }
+
+        .product-description {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+            flex: 1;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .add-to-cart-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .add-to-cart-btn:hover {
+            background-color: #4338ca;
+            transform: translateY(-2px);
+        }
+
+        .add-to-cart-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Cart Sidebar */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background: white;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-sidebar.open {
+            right: 0;
+        }
+
+        .cart-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .cart-item-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 0.5rem;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            font-size: 1rem;
+        }
+
+        .cart-item-price {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid var(--border-color);
+            background: white;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+
+        .quantity-btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .cart-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .cart-total {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.875rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        .checkout-btn:hover {
+            background-color: #059669;
+        }
+
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            z-index: 999;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 1100;
+        }
+
+        .custom-toast {
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast-success {
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .toast-icon {
+            color: var(--accent-color);
+            font-size: 1.25rem;
+        }
+
+        /* Logout Button */
+        .logout-btn {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logout-btn:hover {
+            background-color: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        /* Payment Modal */
+        .payment-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .payment-modal.active {
+            display: flex;
+        }
+
+        .payment-container {
+            background-color: white;
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+        }
+
+        .payment-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .payment-body {
+            padding: 1.5rem;
+        }
+
+        .payment-methods {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .payment-method {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 0.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .payment-method:hover {
+            border-color: var(--primary-color);
+        }
+
+        .payment-method.active {
+            border-color: var(--primary-color);
+            background-color: rgba(79, 70, 229, 0.05);
+        }
+
+        .payment-method i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary-color);
+        }
+
+        .payment-form {
+            display: none;
+        }
+
+        .payment-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .payment-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn-cancel {
+            background-color: white;
+            color: var(--text-dark);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-confirm {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-confirm:hover {
+            background-color: #059669;
+        }
+
+        /* Order Success */
+        .order-success {
+            display: none;
+            text-align: center;
+            padding: 3rem 1.5rem;
+        }
+
+        .order-success.active {
+            display: block;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+        }
+
+        .success-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .success-message {
+            color: var(--text-light);
+            margin-bottom: 2rem;
+        }
+
+        /* Footer */
+        .dashboard-footer {
+            background-color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 200px;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+        }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--secondary-color);
+            color: var(--text-light);
+            transition: all 0.2s;
+        }
+
+        .social-links a:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 1.5rem;
+            margin-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-light);
+            font-size: 0.875rem;
+        }
+
+        /* Logout Spinner */
+        .logout-spinner {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.9);
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .logout-spinner.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(79, 70, 229, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .logout-message {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .cart-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+            
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 1rem;
+            }
+            
+            .product-name {
+                font-size: 1.25rem;
+            }
+            
+            .product-price {
+                font-size: 1.25rem;
+            }
+            
+            .payment-container {
+                width: 95%;
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <a href="index.html" class="logo">
+                        <i class="fas fa-store"></i> Shop2Go
+                    </a>
+                </div>
+                <div class="col-md-4 text-center">
+                    <h4 class="mb-0">Product Dashboard</h4>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="d-flex align-items-center justify-content-end gap-3">
+                        <div class="cart-icon" onclick="toggleCart()">
+                            <i class="fas fa-shopping-cart fa-lg"></i>
+                            <span class="cart-badge" id="cartBadge">0</span>
+                        </div>
+                        <button class="logout-btn" onclick="logout()">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="product-grid" id="productGrid">
+            <!-- Products will be dynamically inserted here -->
+        </div>
+    </main>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h4 class="mb-0">Shopping Cart</h4>
+            <button class="btn-close" onclick="toggleCart()"></button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <!-- Cart items will be dynamically inserted here -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cartTotal">$0.00</span>
+            </div>
+            <button class="checkout-btn" onclick="openPaymentModal()">
+                <i class="fas fa-credit-card me-2"></i>Proceed to Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay" onclick="toggleCart()"></div>
+
+    <!-- Payment Modal -->
+    <div class="payment-modal" id="paymentModal">
+        <div class="payment-container">
+            <div class="payment-header">
+                <h3 class="mb-0">Complete Your Order</h3>
+                <button class="btn-close" onclick="closePaymentModal()"></button>
+            </div>
+            <div class="payment-body">
+                <div class="payment-methods">
+                    <div class="payment-method active" onclick="selectPaymentMethod('card')">
+                        <i class="fas fa-credit-card"></i>
+                        <div>Credit/Debit Card</div>
+                    </div>
+                    <div class="payment-method" onclick="selectPaymentMethod('bank')">
+                        <i class="fas fa-university"></i>
+                        <div>Bank Transfer</div>
+                    </div>
+                </div>
+                
+                <!-- Card Payment Form -->
+                <div class="payment-form active" id="cardForm">
+                    <div class="form-group">
+                        <label class="form-label">Card Number</label>
+                        <input type="text" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19" id="cardNumber">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Expiry Date</label>
+                            <input type="text" class="form-control" placeholder="MM/YY" maxlength="5" id="cardExpiry">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CVV</label>
+                            <input type="text" class="form-control" placeholder="123" maxlength="3" id="cardCvv">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Cardholder Name</label>
+                        <input type="text" class="form-control" placeholder="John Doe" id="cardName">
+                    </div>
+                </div>
+                
+                <!-- Bank Payment Form -->
+                <div class="payment-form" id="bankForm">
+                    <div class="form-group">
+                        <label class="form-label">Bank Name</label>
+                        <select class="form-control" id="bankName">
+                            <option value="">Select your bank</option>
+                            <option value="chase">Access Bank</option><br>
+                            <option value="boa">United Bank of Africa</option><br>
+                            <option value="wells">First Bank</option><br>
+                            <option value="citi">Sterling Bank</option><br>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Account Number</label>
+                        <input type="text" class="form-control" placeholder="123456789" id="bankAccount">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Routing Number</label>
+                        <input type="text" class="form-control" placeholder="021000021" id="bankRouting">
+                    </div>
+                </div>
+                
+                <!-- Order Success -->
+                <div class="order-success" id="orderSuccess">
+                    <div class="success-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3 class="success-title">Order Successful!</h3>
+                    <p class="success-message">Thank you for your purchase. Your order has been received and is being processed.</p>
+                    <p class="success-message">Order ID: <strong id="orderId"></strong></p>
+                </div>
+            </div>
+            <div class="payment-footer" id="paymentFooter">
+                <button class="btn-cancel" onclick="closePaymentModal()">Cancel</button>
+                <button class="btn-confirm" onclick="processPayment()">Confirm Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout Spinner -->
+    <div class="logout-spinner" id="logoutSpinner">
+        <div class="spinner"></div>
+        <div class="logout-message">Logging out...</div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h5 class="footer-title">Shop2Go</h5>
+                    <p>Your one-stop shop for all tech accessories and gadgets.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h5 class="footer-title">Quick Links</h5>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="#">Products</a></li>
+                        <li><a href="#">Categories</a></li>
+                        <li><a href="#">Deals</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h5 class="footer-title">Customer Service</h5>
+                    <ul class="footer-links">
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">FAQs</a></li>
+                        <li><a href="#">Shipping Policy</a></li>
+                        <li><a href="#">Returns & Refunds</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h5 class="footer-title">Newsletter</h5>
+                    <p>Subscribe to get special offers and updates</p>
+                    <div class="form-group">
+                        <div class="input-group">
+                            <input type="email" class="form-control" placeholder="Your email">
+                            <button class="btn btn-primary" type="button">Subscribe</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2025 Shop2Go. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+        import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+        
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDzhK8J6OiizGQE67tKt-Ho_WE7pDwwXpw",
+            authDomain: "shophere-cd72b.firebaseapp.com",
+            projectId: "shophere-cd72b",
+            storageBucket: "shophere-cd72b.firebasestorage.app",
+            messagingSenderId: "285680063959",
+            appId: "1:285680063959:web:e22863c405d3b08c162792"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        
+        // Make auth available globally
+        window.auth = auth;
+        window.signOut = signOut;
+        window.onAuthStateChanged = onAuthStateChanged;
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sample product data
+        const products = [
+            { id: 1, name: "Personal Computer", description: "All in one PC 27 inhes", price: 99.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRFijbgfj11dvgHLbCOUasx8A70nmUcn63ugg&s" },
+            { id: 2, name: "Backpack", description: "Fashion Backpack Men's Backpack Lightweight Large ", price: 199.99, image: "https://global.caremebd.com/cdn/shop/files/2_f0c3fdf6-500f-46cc-b858-bbd356421d4c.png?v=1748257554" },
+            { id: 3, name: "iTel Vista", description: "iTEL VISTA TAB 30 4GB RAM 128GB ROM", price: 49.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJH0KsfUW_SncP7XWhFkRq6s0ypAilZYw6bw&s" },
+            { id: 4, name: "USB-C Hub", description: "7-in-1 USB-C hub with HDMI and fast charging", price: 39.99, image: "https://ng.jumia.is/unsafe/fit-in/500x500/filters:fill(white)/product/08/3145714/1.jpg?2415" },
+            { id: 5, name: "Wireless Mouse", description: "Ergonomic wireless mouse with precision tracking", price: 29.99, image: "https://i02.appmifile.com/mi-com-product/fly-birds/xiaomi-wireless-mouse-comfort-edition/M/fb4fcc62441d74916ff8f9da476a6c22.jpg" },
+            { id: 6, name: "Mechanical Keyboard", description: "RGB mechanical gaming keyboard with tactile switches", price: 129.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTdhnAd7HEC6RPvNrf0mmwKqdNfCmnb0mjm9w&s" },
+            { id: 7, name: "Phone Case", description: "Protective phone case with built-in stand", price: 19.99, image: "https://cdn.thewirecutter.com/wp-content/media/2024/10/BEST-IPHONE-16-CASES-2048px-4833-2x1-1.jpg?width=2048&quality=75&crop=2:1&auto=webp" },
+            { id: 8, name: "Portable Charger", description: "20000mAh power bank with fast charging support", price: 34.99, image: "https://cdn.thewirecutter.com/wp-content/media/2023/08/powerbanks-2048px-1508-2x1-1.jpg?width=2048&quality=75&crop=2:1&auto=webp" },
+            { id: 9, name: "Bluetooth Speaker", description: "Waterproof portable speaker with rich bass", price: 59.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRRRX1eVcsfS25YF_oiwJX3OQ_iwkehdnbFaA&s" },
+            { id: 10, name: "Webcam", description: "1080p HD webcam with noise-canceling microphone", price: 79.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzyOg3GJV_FXlY6seXVyoH_kUMo76W3hZlLw&shttps://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQPmWl_poBDyspLqvIVHI2ZBX6tQzC001slw&s" },
+            { id: 11, name: "Monitor Light Bar", description: "Screen bar with adjustable color temperature", price: 89.99, image: "https://www.maxgaming.com/bilder/artiklar/zoom/26747_1.jpg?m=1685084637" },
+            { id: 12, name: "Desk Mat", description: "Large gaming desk mat with smooth surface", price: 24.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcKU7adSdlGa4yzGnVH0_9B-H69ygD3J5cnw&s" },
+            { id: 13, name: "Cable Management", description: "Cable organizer box set for clean workspace", price: 19.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRs_XkeUdF4SO_GmJzWCR9PA1M6GvBQLNPbUQ&s" },
+            { id: 14, name: "Monitor Stand", description: "Adjustable monitor riser with storage drawer", price: 44.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTdoXZhiEYwgRv8EJthDtwBOju0e_uXIj000w&s" },
+            { id: 15, name: "Wireless Charger", description: "Fast wireless charging pad for all devices", price: 29.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSmy9RAXFfzy_o8T6POlfPgt-d6KWCz9DmhWA&s" },
+            { id: 16, name: "Desk Lamp", description: "LED desk lamp with USB charging port", price: 39.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQWQ24eJTPuKwITwPZiSeBMDySTXQDeivGTNw&s" },
+            { id: 17, name: "Phone Mount", description: "Car phone mount holder with 360° rotation", price: 14.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSaVEP8R59uubXD09DHy3IiVW8vCIAXVOc6EQ&s" },
+            { id: 18, name: "Laptop Sleeve", description: "Water-resistant laptop bag with padding", price: 34.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS9z22UZJiusbJYr58K62L2joU8NZMhSXpUJQ&s" },
+            { id: 19, name: "Gaming Mouse Pad", description: "XL RGB gaming mouse pad with stitched edges", price: 49.99, image: "https://djd1xqjx2kdnv.cloudfront.net/photos/38/48/506335_26167_XL.jpg" },
+            { id: 20, name: "Headphone Stand", description: "Aluminum headphone hanger with cable holder", price: 24.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKC_Ym5XDtm3G92LkpBx1i7yS4bjgYDWat4A&s" },
+            { id: 21, name: "USB Flash Drive", description: "128GB USB 3.0 flash drive with metal casing", price: 19.99, image: "https://picsum.photos/seed/flashdrive/300/200.jpg" },
+            { id: 22, name: "Screen Cleaner", description: "Electronic screen cleaning kit with microfiber", price: 12.99, image: "https://cartnear.s3.us-east-2.amazonaws.com/ng/00d452fbe8020f2398590f1082a513bf.jpg" },
+            { id: 23, name: "Cable Clips", description: "Self-adhesive cable clips for organization", price: 9.99, image: "https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcS1yghRXhF7nzog1jgR0hsee3be-EMjDuhNs-57AgG0UdvyvC7qwI0gB7idYE-uQAmlzVzE59On9-8wUCy7ampvw4Gsq4CjgwHNjYnI7ir1&usqp=CAc" },
+            { id: 24, name: "Laptop Cooling Pad", description: "USB powered cooling stand with dual fans", price: 29.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDs6jqdxcwfooFNPDKDPG9WO6IbrTfI_RDQA&s" },
+            { id: 25, name: "Tablet Stand", description: "Adjustable tablet holder with multiple angles", price: 19.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQS0ZiXzyQC8OHMGw7ib0nDLW4RHigAsU-T1Q&s" },
+            { id: 26, name: "Power Strip", description: "Surge protector with USB charging ports", price: 24.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRbjgI7squvp1IXgN8_rS8ZLgbZCpS-5fnDHw&s" },
+            { id: 27, name: "Webcam Cover", description: "Sliding webcam privacy cover for security", price: 4.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRv7kC1hiRwlSGmcJUyIT8qbosQWHrYgPYigg&s" },
+            { id: 28, name: "Laptop Lock", description: "Universal laptop security lock with cable", price: 19.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQx34hPGuiBqMhRmOvsPB2xKqebagWx4JOoHA&s" },
+            { id: 29, name: "Monitor Filter", description: "Anti-glare screen protector for eye comfort", price: 34.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQlQUAyWFNZDwZUSe6Db4H58ToghhTja8KqEg&s" },
+            { id: 30, name: "Desk Organizer", description: "Multi-compartment desk tray for supplies", price: 29.99, image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRg6g7xKSyld7C4N6niiQjyEwERJhdtIZ1vaQ&s" }
+        ];
+
+        // Cart state
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let selectedPaymentMethod = 'card';
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthState();
+            renderProducts();
+            updateCartUI();
+            
+            // Format card number input
+            document.getElementById('cardNumber').addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+                let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+                e.target.value = formattedValue;
+            });
+            
+            // Format expiry date input
+            document.getElementById('cardExpiry').addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+                if (value.length >= 2) {
+                    value = value.substring(0, 2) + '/' + value.substring(2, 4);
+                }
+                e.target.value = value;
+            });
+        });
+
+        // Check authentication state
+        function checkAuthState() {
+            onAuthStateChanged(auth, function(user) {
+                if (!user) {
+                    // If user is not authenticated, redirect to home page
+                    window.location.href = 'index.html';
+                }
+            });
+        }
+
+        // Render products
+        function renderProducts() {
+            const productGrid = document.getElementById('productGrid');
+            productGrid.innerHTML = products.map(product => `
+                <div class="product-card">
+                    <img src="${product.image}" alt="${product.name}" class="product-image">
+                    <div class="product-info">
+                        <h3 class="product-name">${product.name}</h3>
+                        <p class="product-description">${product.description}</p>
+                        <div class="product-footer">
+                            <span class="product-price">$${product.price.toFixed(2)}</span>
+                            <button class="add-to-cart-btn" onclick="addToCart(${product.id})">
+                                <i class="fas fa-cart-plus"></i>Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Add to cart
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            saveCart();
+            updateCartUI();
+            showToast(`${product.name} added to cart!`);
+        }
+
+        // Toggle cart sidebar
+        function toggleCart() {
+            const sidebar = document.getElementById('cartSidebar');
+            const overlay = document.getElementById('overlay');
+            
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+
+        // Update cart UI
+        function updateCartUI() {
+            const cartBadge = document.getElementById('cartBadge');
+            const cartItems = document.getElementById('cartItems');
+            const cartTotal = document.getElementById('cartTotal');
+
+            // Update badge
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartBadge.textContent = totalItems;
+
+            // Update cart items
+            if (cart.length === 0) {
+                cartItems.innerHTML = '<p class="text-center text-muted">Your cart is empty</p>';
+            } else {
+                cartItems.innerHTML = cart.map(item => `
+                    <div class="cart-item">
+                        <img src="${item.image}" alt="${item.name}" class="cart-item-image">
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-price">$${item.price.toFixed(2)}</div>
+                            <div class="quantity-controls">
+                                <button class="quantity-btn" onclick="updateQuantity(${item.id}, -1)">
+                                    <i class="fas fa-minus"></i>
+                                </button>
+                                <span>${item.quantity}</span>
+                                <button class="quantity-btn" onclick="updateQuantity(${item.id}, 1)">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                                <button class="quantity-btn ms-2" onclick="removeFromCart(${item.id})" style="color: #ef4444;">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Update total
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            cartTotal.textContent = `$${total.toFixed(2)}`;
+        }
+
+        // Update quantity
+        function updateQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    saveCart();
+                    updateCartUI();
+                }
+            }
+        }
+
+        // Remove from cart
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            saveCart();
+            updateCartUI();
+            showToast('Item removed from cart');
+        }
+
+        // Save cart to localStorage
+        function saveCart() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        // Show toast notification
+        function showToast(message) {
+            const toastContainer = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'custom-toast toast-success';
+            toast.innerHTML = `
+                <i class="fas fa-check-circle toast-icon"></i>
+                <span>${message}</span>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Open payment modal
+        function openPaymentModal() {
+            if (cart.length === 0) {
+                showToast('Your cart is empty!');
+                return;
+            }
+            
+            document.getElementById('paymentModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close payment modal
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+            
+            // Reset forms
+            document.getElementById('cardForm').reset();
+            document.getElementById('bankForm').reset();
+            
+            // Reset to card payment
+            selectPaymentMethod('card');
+        }
+
+        // Select payment method
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            
+            // Update UI
+            document.querySelectorAll('.payment-method').forEach(el => {
+                el.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            // Show appropriate form
+            document.querySelectorAll('.payment-form').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.getElementById(method + 'Form').classList.add('active');
+            
+            // Hide success message
+            document.getElementById('orderSuccess').classList.remove('active');
+            document.getElementById('paymentFooter').style.display = 'flex';
+        }
+
+        // Process payment
+        function processPayment() {
+            let isValid = true;
+            
+            if (selectedPaymentMethod === 'card') {
+                // Validate card form
+                const cardNumber = document.getElementById('cardNumber').value;
+                const cardExpiry = document.getElementById('cardExpiry').value;
+                const cardCvv = document.getElementById('cardCvv').value;
+                const cardName = document.getElementById('cardName').value;
+                
+                if (!cardNumber || cardNumber.replace(/\s/g, '').length < 16) {
+                    isValid = false;
+                    showToast('Please enter a valid card number');
+                } else if (!cardExpiry || cardExpiry.length < 5) {
+                    isValid = false;
+                    showToast('Please enter a valid expiry date');
+                } else if (!cardCvv || cardCvv.length < 3) {
+                    isValid = false;
+                    showToast('Please enter a valid CVV');
+                } else if (!cardName) {
+                    isValid = false;
+                    showToast('Please enter the cardholder name');
+                }
+            } else {
+                // Validate bank form
+                const bankName = document.getElementById('bankName').value;
+                const bankAccount = document.getElementById('bankAccount').value;
+                const bankRouting = document.getElementById('bankRouting').value;
+                
+                if (!bankName) {
+                    isValid = false;
+                    showToast('Please select your bank');
+                } else if (!bankAccount || bankAccount.length < 8) {
+                    isValid = false;
+                    showToast('Please enter a valid account number');
+                } else if (!bankRouting || bankRouting.length < 9) {
+                    isValid = false;
+                    showToast('Please enter a valid routing number');
+                }
+            }
+            
+            if (isValid) {
+                // Simulate payment processing
+                showToast('Processing payment...');
+                
+                setTimeout(() => {
+                    // Generate order ID
+                    const orderId = 'ORD-' + Math.floor(Math.random() * 1000000);
+                    document.getElementById('orderId').textContent = orderId;
+                    
+                    // Show success message
+                    document.querySelectorAll('.payment-form').forEach(el => {
+                        el.classList.remove('active');
+                    });
+                    document.getElementById('orderSuccess').classList.add('active');
+                    document.getElementById('paymentFooter').style.display = 'none';
+                    
+                    // Clear cart
+                    cart = [];
+                    saveCart();
+                    updateCartUI();
+                    
+                    // Close modal after delay
+                    setTimeout(() => {
+                        closePaymentModal();
+                        toggleCart();
+                    }, 3000);
+                }, 1500);
+            }
+        }
+
+        // Logout function with 7-second spinner
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                // Show logout spinner
+                document.getElementById('logoutSpinner').classList.add('active');
+                
+                // Clear cart on logout
+                localStorage.removeItem('cart');
+                
+                signOut(auth)
+                    .then(() => {
+                        // Wait for 7 seconds before redirecting
+                        setTimeout(() => {
+                            window.location.href = 'index.html';
+                        }, 17000); // 7000 milliseconds = 7 seconds
+                    })
+                    .catch((error) => {
+                        // Hide spinner on error
+                        document.getElementById('logoutSpinner').classList.remove('active');
+                        alert('Logout failed: ' + error.message);
+                    });
+            }
+        }
+    </script>
+</body>
+</html>

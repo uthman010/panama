@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h2>Blogs</h2>
+    <div id="display"></div>
+
+    <h2>Single Blog</h2>
+    <div>
+        <input type="text" placeholder="Enter blog id" id="blogINP">
+        <button type="button" id="getBlogBTN">Get Blog</button>
+    </div>
+    <div id="singleDisplay"></div>
+
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, getDoc,doc } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
+        // TODO: Add SDKs for Firebase products that you want to use
+        // https://firebase.google.com/docs/web/setup#available-libraries
+      
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+          apiKey: "AIzaSyADbA_EJybn3qCBB4n9mUHcQMAca64IDRs",
+          authDomain: "blog-84f1e.firebaseapp.com",
+          projectId: "blog-84f1e",
+          storageBucket: "blog-84f1e.firebasestorage.app",
+          messagingSenderId: "552353431175",
+          appId: "1:552353431175:web:722724d66c692e299ac222"
+        };
+      
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        // initialize firestore
+        const db = getFirestore(app);
+        // collection Refrence(s)
+        const colRef = collection(db, "blog")
+        // EVent Listener
+        addBlogForm.addEventListener('click', getSingleBlog);
+
+        async function displayBlogs() {
+            try {
+                const querySnap = await getDocs(colRef);
+                console.log(querySnap);
+                display.innerHTML = ''
+                if (querySnap.empty) {
+                    display.innerHTML = "No blogs found.."
+                    return
+                }
+
+                querySnap.forEach((docSnap)=>{
+                    const actualData = docSnap.data();
+                    console.log(actualData);
+                    console.log(docSnap.id);
+                    display.innerHTML += `
+                     <div>
+                        <h3>${actualData.title}</h3>
+                        <p>${actualData.description.slice(0,100)}...</p>
+                        <p>Author${actualData.author}</p>
+                        <p>${actualData.dataPublished}</p>
+                        <button onclick="getSingleBlog('${blogID}')" Read More</button>
+                        </div>
+                    `;
+                         
+                })
+                
+            } catch (error) {
+                console.log(error);
+            }
+        }
+        displayBlogs()
+
+        async function getSingleBlog(id) {
+            
+        }
+
+
+      </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Product 1 - My E-Commerce Site</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f7f7f7; }
+    nav { background: #333; padding: 10px; }
+    nav a { color: #fff; margin: 0 10px; text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    .container { max-width: 600px; margin: 40px auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px #ccc; }
+    img { width: 100%; border-radius: 8px; }
+    button { background: #28a745; color: #fff; border: none; padding: 10px 18px; border-radius: 5px; cursor: pointer; margin-top: 10px; }
+    button:hover { background: #218838; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="shop.html">Shop</a>
+    <a href="cart.html">Cart</a>
+    <a href="about.html">About Us</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+  <div class="container">
+    <h1>Product 1</h1>
+    <img src="https://via.placeholder.com/400x250?text=Product+1" alt="Product 1">
+    <p>Description: This is a great product for beginners. It is affordable and high quality.</p>
+    <p>Price: $10</p>
+    <button onclick="addToCart('Product 1', 10)">Add to Cart</button>
+  </div>
+  <script>
+    function addToCart(name, price) {
+      let cart = JSON.parse(localStorage.getItem('cart')) || [];
+      cart.push({name, price});
+      localStorage.setItem('cart', JSON.stringify(cart));
+      alert(name + " added to cart!");
+    }
+  </script>
+</body>
+</html>
